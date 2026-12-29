@@ -1,0 +1,56 @@
+name: Pending PR supplemental validation
+on:
+  push:
+    branches: [codex/verify-pending-pr-readiness]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  supplemental:
+    name: PR ${{ matrix.pr }} Action and upgrade
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - pr: 1240
+            sha: 91c3b68689544a29d62834dfcab80cc311cecffc
+          - pr: 1313
+            sha: 387f1655b73df16d118782a8711a506028a3ed69
+          - pr: 1314
+            sha: fa19fb6fc2242632b773c9bf8db8e799086d24b5
+          - pr: 1315
+            sha: 5f8002e181af4b692f5aac7454075c6816a15775
+          - pr: 1316
+            sha: f08932c2ac54145df9f894c47dba5047ef1498d4
+          - pr: 1317
+            sha: 9837b956b0a0274e1412e265e8bd45dc0afae0e7
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v7
+      - name: Install current dependencies
+        run: |
+          git fetch https://github.com/tirth8205/code-review-graph.git --tags --no-recurse-submodules
+          python -m pip install -e '.[dev]'
+      - name: Action E2E
+        run: python -m pytest tests/test_action_e2e.py -m action_e2e --tb=short -q --junitxml=action-results.xml
+      - name: Upgrade path
+        if: always() && !cancelled()
+        env:
+          CRG_UPGRADE_TEST: '1'
+        run: python -m pytest tests/test_upgrade_path.py -m upgrade -q -rsxX --tb=short --junitxml=upgrade-results.xml
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pr-${{ matrix.pr }}-supplemental
+          path: '*-results.xml'
+          retention-days: 7
