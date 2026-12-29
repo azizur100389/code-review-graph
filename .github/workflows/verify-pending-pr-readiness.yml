@@ -15,7 +15,7 @@ jobs:
       matrix:
         include:
           - pr: 1390
-            sha: 080ec2816c13e8ecda05dc1cba635e97fcbd22b7
+            sha: baff2e8ea8df0abf672b3594aaab8a1a0d4413df
     steps:
       - uses: actions/checkout@v7
         with:
