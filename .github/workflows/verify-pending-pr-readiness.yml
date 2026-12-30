@@ -14,8 +14,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - pr: 1314
-            sha: e77b34c40bd6997c7ddd8f56bc60371621030e50
+          - pr: 1385
+            sha: a6eaeeddb79739644fe6932ea8d50a46b4a62e33
     steps:
       - uses: actions/checkout@v7
         with:
